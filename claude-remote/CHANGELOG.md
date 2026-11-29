@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- `repositories` is optional. With an empty list nothing is cloned, the repository server does not run, and only the `vault_dir` server starts. `claude-setup` and the login watch work with either server alone.
+
 ## 0.2.0
 
 - `vault_dir` option: a second Remote Control server in a folder under `/share` (an Obsidian vault kept in sync by the Syncthing app). `/share` is mapped read-write; `claude-setup` trusts the vault once.

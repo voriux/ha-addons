@@ -2,7 +2,12 @@
 # One-time (and after login expiry): log in, then accept the trust and Remote Control prompts.
 set -e
 source /run/claude/env
-cd "$CLAUDE_WORKDIR"
+cd /data
+
+if [ -z "${CLAUDE_WORKDIR:-}" ] && [ -z "${CLAUDE_VAULT_DIR:-}" ]; then
+  echo "Set repositories or vault_dir in the app options first, then restart the app."
+  exit 1
+fi
 
 if ! claude auth status | jq -e '.loggedIn' >/dev/null; then
   echo "Step 1: log in. Open the URL on your phone or laptop, then paste the code here."
@@ -10,7 +15,8 @@ if ! claude auth status | jq -e '.loggedIn' >/dev/null; then
 fi
 claude auth status --text
 
-if [ ! -f /data/.remote-setup-done ]; then
+if [ -n "${CLAUDE_WORKDIR:-}" ] && [ ! -f /data/.remote-setup-done ]; then
+  cd "$CLAUDE_WORKDIR"
   echo
   echo "Step 2: answer 'y' to the trust and Enable Remote Control prompts."
   echo "When it shows the session is ready, press Ctrl-C."

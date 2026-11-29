@@ -1,5 +1,5 @@
 name: Claude Remote
-version: "0.2.0"
+version: "0.3.0"
 slug: claude_remote
 description: Claude Code Remote Control server next to Home Assistant
 url: https://github.com/voriux/ha-addons/tree/main/claude-remote
@@ -37,8 +37,9 @@ schema:
   # bypassPermissions is left out on purpose: this process has a shell on the box that runs the house.
   permission_mode: list(default|acceptEdits|plan|auto|dontAsk)
   capacity: int(1,8)
+  # Optional: with an empty list nothing is cloned and only the vault server runs.
   repositories:
-    - match(^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$)
+    - match(^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$)?
   ha_token: password?
   github_token: password?
   webhook_id: password?

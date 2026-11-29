@@ -6,7 +6,7 @@ Needs a Claude subscription (Pro, Max, Team or Enterprise). API keys and `claude
 
 ## How it works
 
-- `claude remote-control` runs in `/data/workspace/<first repository>`, a clone of your config repo. It connects out to Anthropic; no port is opened.
+- `claude remote-control` runs in `/data/workspace/<first repository>`, a clone of your config repo, and/or in `vault_dir`. It connects out to Anthropic; no port is opened.
 - `/config` is mounted **read-only** at `/homeassistant`. Config changes go through branches and pull requests, never straight into the live config.
 - Live state comes from the repository's `.mcp.json` (Home Assistant MCP server), using `ha_token`.
 - Permission prompts can trigger an HA webhook (`webhook_id`), for example an Alexa announcement.
@@ -15,7 +15,7 @@ Needs a Claude subscription (Pro, Max, Team or Enterprise). API keys and `claude
 ## Setup
 
 1. **HA user and token.** Create a non-admin user `claude`, log in as it, and create a long-lived token (Profile → Security). Expose to Assist only the entities Claude may control. Put the token in `ha_token`.
-2. **GitHub token.** Create a fine-grained token for the repositories in `repositories` only: Contents read/write, Pull requests read/write, Metadata read. Protect `main` with "require a pull request". Put the token in `github_token`.
+2. **GitHub token** (only with `repositories`). Create a fine-grained token for the repositories in `repositories` only: Contents read/write, Pull requests read/write, Metadata read. Protect `main` with "require a pull request". Put the token in `github_token`.
 3. **Webhook (optional).** Put the webhook id of your "Claude needs input" automation in `webhook_id`.
 4. Start the app, open the **Claude** panel and run:
    ```
@@ -33,7 +33,7 @@ Needs a Claude subscription (Pro, Max, Team or Enterprise). API keys and `claude
 | `spawn` | `worktree` | `worktree`: each session gets its own git worktree. `same-dir`: all share the clone. `session`: one session, then exit |
 | `permission_mode` | `default` | Permission mode for spawned sessions. `bypassPermissions` is not offered |
 | `capacity` | `3` | Max concurrent sessions. Each needs 200–400 MB RAM |
-| `repositories` | `voriux/ha-control` | `owner/name` list, cloned into `/data/workspace/`. The first is the working folder |
+| `repositories` | `voriux/ha-control` | `owner/name` list, cloned into `/data/workspace/`. The first is the working folder. Leave it empty to clone nothing and run only the `vault_dir` server |
 | `ha_token` | | Long-lived token of the non-admin `claude` user |
 | `github_token` | | Fine-grained GitHub token for the repositories above |
 | `webhook_id` | | HA webhook called by the Notification hook |

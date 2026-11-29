@@ -1,6 +1,10 @@
 #!/command/with-contenv bashio
 source /run/claude/env
 
+if [ -z "${CLAUDE_WORKDIR:-}" ]; then
+  exec sleep infinity
+fi
+
 if [ ! -f /data/.remote-setup-done ]; then
   bashio::log.warning "Not set up yet: open the Claude panel and run 'claude-setup'. Checking again in 30 s."
   exec sleep 30

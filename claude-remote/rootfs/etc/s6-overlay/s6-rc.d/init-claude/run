@@ -10,8 +10,9 @@ find /data -mindepth 1 -maxdepth 1 ! -name options.json -exec chown -R claude:cl
 chown claude:claude /data /run/claude
 chmod 700 /run/claude
 
-first_repo="$(jq -r '.repositories[0]' /data/options.json)"
-workdir="/data/workspace/${first_repo#*/}"
+first_repo="$(jq -r '.repositories[0] // empty' /data/options.json)"
+workdir=""
+[ -z "$first_repo" ] || workdir="/data/workspace/${first_repo#*/}"
 
 # Tokens go to tmpfs only; the shell and every service source this file.
 env_file=/run/claude/env
@@ -45,14 +46,16 @@ fi
 as_claude() { s6-setuidgid claude bash -c "source $env_file && $1"; }
 
 as_claude 'git config --global user.name "Claude on HA" && git config --global user.email "claude@homeassistant.local" && git config --global init.defaultBranch main'
-if [ -n "$(opt github_token)" ]; then
+if [ -z "$first_repo" ]; then
+  :
+elif [ -n "$(opt github_token)" ]; then
   as_claude 'gh auth setup-git' || bashio::log.warning "gh auth setup-git failed; pushes and PRs will not work"
 else
   bashio::log.warning "github_token is not set: repositories clone read-only if public, no pushes or PRs"
 fi
 
 # Existing clones are only fetched, never reset: a session may have work in progress.
-for repo in $(jq -r '.repositories[]' /data/options.json); do
+for repo in $(jq -r '.repositories[]?' /data/options.json); do
   dir="/data/workspace/${repo#*/}"
   if [ -d "$dir/.git" ]; then
     as_claude "git -C '$dir' fetch --prune --quiet" || bashio::log.warning "fetch failed for $repo"
@@ -87,5 +90,8 @@ jq -n --argjson hooks "$hooks" '{
 }' > /data/.claude/settings.json
 chown claude:claude /data/.claude/settings.json
 
-[ -f /data/.remote-setup-done ] || bashio::log.warning "First run: open the Claude panel and run 'claude-setup'."
-bashio::log.info "Workdir: $workdir"
+if [ -z "$workdir" ] && [ -z "$vault_dir" ]; then
+  bashio::log.warning "Neither repositories nor vault_dir is set: no Remote Control server will run"
+fi
+[ -f /data/.remote-setup-done ] || [ -f /data/.vault-setup-done ] || bashio::log.warning "First run: open the Claude panel and run 'claude-setup'."
+bashio::log.info "Workdir: ${workdir:-none}  Vault: ${vault_dir:-none}"

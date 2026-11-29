@@ -13,7 +13,7 @@ configuration:
     description: Each session needs 200–400 MB RAM.
   repositories:
     name: Repositories
-    description: owner/name list. The first one is the working folder.
+    description: owner/name list, may be empty. The first one is the working folder.
   ha_token:
     name: Home Assistant token
     description: Long-lived token of the non-admin claude user.
