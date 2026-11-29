@@ -1,0 +1,24 @@
+#!/command/with-contenv bashio
+# Second Remote Control server, in the synced vault (vault_dir). same-dir: worktrees inside
+# the vault would be synced to every device.
+source /run/claude/env
+
+if [ -z "${CLAUDE_VAULT_DIR:-}" ]; then
+  exec sleep infinity
+fi
+if [ ! -f /data/.vault-setup-done ] || [ ! -d "$CLAUDE_VAULT_DIR" ]; then
+  bashio::log.warning "Vault not set up yet: open the Claude panel and run 'claude-setup'. Checking again in 60 s."
+  exec sleep 60
+fi
+if ! s6-setuidgid claude bash -c 'source /run/claude/env && claude auth status' | jq -e '.loggedIn' >/dev/null 2>&1; then
+  exec sleep 60
+fi
+
+name="$(basename "$CLAUDE_VAULT_DIR")"
+cd "$CLAUDE_VAULT_DIR"
+bashio::log.info "Starting Remote Control server '$name' in $CLAUDE_VAULT_DIR"
+exec s6-setuidgid claude claude remote-control \
+  --name "$name" \
+  --spawn same-dir \
+  --capacity "$CLAUDE_CAPACITY" \
+  --permission-mode "$CLAUDE_PERMISSION_MODE"

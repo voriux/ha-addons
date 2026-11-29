@@ -17,5 +17,16 @@ if [ ! -f /data/.remote-setup-done ]; then
   claude remote-control --spawn session --name "${CLAUDE_SESSION_NAME}-setup" || true
   touch /data/.remote-setup-done
 fi
+
+if [ -n "${CLAUDE_VAULT_DIR:-}" ] && [ ! -f /data/.vault-setup-done ]; then
+  if [ ! -d "$CLAUDE_VAULT_DIR" ]; then
+    echo "Vault $CLAUDE_VAULT_DIR does not exist yet: share it from the Syncthing app, restart this app, run claude-setup again."
+    exit 1
+  fi
+  echo
+  echo "Step 3: the same prompts for the vault $CLAUDE_VAULT_DIR. Answer 'y', then Ctrl-C when ready."
+  (cd "$CLAUDE_VAULT_DIR" && claude remote-control --spawn session --name "$(basename "$CLAUDE_VAULT_DIR")-setup") || true
+  touch /data/.vault-setup-done
+fi
 echo
 echo "Done. The server starts within a minute; check the app log."

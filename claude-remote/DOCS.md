@@ -37,6 +37,17 @@ Needs a Claude subscription (Pro, Max, Team or Enterprise). API keys and `claude
 | `ha_token` | | Long-lived token of the non-admin `claude` user |
 | `github_token` | | Fine-grained GitHub token for the repositories above |
 | `webhook_id` | | HA webhook called by the Notification hook |
+| `vault_dir` | | Folder under `/share` (for example `/share/my-brain`). Runs a second server there, named after the folder, with `same-dir` spawn |
+
+## Synced vault (`vault_dir`)
+
+For a folder that the community Syncthing app keeps in sync, such as an Obsidian vault:
+
+1. In the Syncthing app, add the folder with path `/share/<name>`. Under Advanced, turn on **Copy Ownership From Parent**: Syncthing runs as root, and this keeps new files owned by `claude`.
+2. Set `vault_dir` and restart this app. On every start it hands the folder to `claude` (`chown -R`).
+3. Run `claude-setup` again and answer the prompts for the vault (step 3).
+
+`/share` is mapped read-write, so this app can see every other app's `/share` folder. A deny rule blocks reading `/share/transmission_openvpn`; like all deny rules it stops the Read tool, not shell commands.
 
 ## Login expiry
 
@@ -52,7 +63,7 @@ Existing clones are only fetched on start, never reset, so work in progress surv
 
 ## Security notes
 
-- Anyone who controls your Claude account can run commands in this container. The container has no host network, no Docker socket, no Supervisor API and a read-only `/config`.
+- Anyone who controls your Claude account can run commands in this container. The container has no host network, no Docker socket, no Supervisor API and a read-only `/config`. `/share` is read-write.
 - The deny rules stop Claude's Read tool, not shell commands. In `default` mode every shell command asks first.
 - The login file is excluded from HA backups. After a restore, run `claude-setup` again.
 - Requirements: 4 GB RAM or more on the host.

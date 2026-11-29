@@ -26,9 +26,21 @@ env_file=/run/claude/env
   if [ -n "$(opt ha_token)" ]; then printf 'export HA_TOKEN=%q\n' "$(opt ha_token)"; fi
   if [ -n "$(opt github_token)" ]; then printf 'export GH_TOKEN=%q\n' "$(opt github_token)"; fi
   if [ -n "$(opt webhook_id)" ]; then printf 'export HA_WEBHOOK_ID=%q\n' "$(opt webhook_id)"; fi
+  if [ -n "$(opt vault_dir)" ]; then printf 'export CLAUDE_VAULT_DIR=%q\n' "$(opt vault_dir)"; fi
 } > "$env_file"
 chown claude:claude "$env_file"
 chmod 600 "$env_file"
+
+# The Syncthing app runs as root. The vault is handed to claude here, and Syncthing's
+# "Copy Ownership From Parent" folder option keeps new files owned by claude after that.
+vault_dir="$(opt vault_dir)"
+if [ -n "$vault_dir" ]; then
+  if [ -d "$vault_dir" ]; then
+    chown -R claude:claude "$vault_dir"
+  else
+    bashio::log.warning "vault_dir $vault_dir does not exist yet: share it from the Syncthing app first"
+  fi
+fi
 
 as_claude() { s6-setuidgid claude bash -c "source $env_file && $1"; }
 
@@ -67,7 +79,8 @@ jq -n --argjson hooks "$hooks" '{
       "Read(//homeassistant/secrets.yaml)",
       "Read(//data/options.json)",
       "Read(//run/claude/**)",
-      "Read(//data/.claude/.credentials.json)"
+      "Read(//data/.claude/.credentials.json)",
+      "Read(//share/transmission_openvpn/**)"
     ]
   },
   hooks: $hooks

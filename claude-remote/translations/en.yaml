@@ -23,3 +23,6 @@ configuration:
   webhook_id:
     name: Webhook id
     description: HA webhook called when Claude needs input.
+  vault_dir:
+    name: Vault folder
+    description: Folder under /share (for example /share/my-brain) for a second Remote Control server.

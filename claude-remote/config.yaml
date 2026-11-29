@@ -1,5 +1,5 @@
 name: Claude Remote
-version: "0.1.0"
+version: "0.2.0"
 slug: claude_remote
 description: Claude Code Remote Control server next to Home Assistant
 url: https://github.com/voriux/ha-addons/tree/main/claude-remote
@@ -19,6 +19,9 @@ hassio_api: false
 map:
   - type: homeassistant_config
     read_only: true
+  # Read-write for the vault folder that the Syncthing app keeps in sync (vault_dir).
+  - type: share
+    read_only: false
 backup_exclude:
   - .claude/.credentials.json
 options:
@@ -39,3 +42,4 @@ schema:
   ha_token: password?
   github_token: password?
   webhook_id: password?
+  vault_dir: match(^/share/[A-Za-z0-9_.-]+$)?
