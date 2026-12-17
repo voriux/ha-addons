@@ -2,7 +2,7 @@ ARG BUILD_FROM=ghcr.io/home-assistant/base-debian:trixie
 FROM ${BUILD_FROM}
 
 # Pinned: a Claude Code update ships as a new app version, never as a surprise on a running house.
-ARG CLAUDE_VERSION=2.1.311
+ARG CLAUDE_VERSION=2.1.332
 ARG TTYD_VERSION=1.7.7
 
 ENV LANG=C.UTF-8 \

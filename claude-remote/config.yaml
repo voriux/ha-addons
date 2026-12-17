@@ -1,5 +1,5 @@
 name: Claude Remote
-version: "0.3.0"
+version: "0.3.1"
 slug: claude_remote
 description: Claude Code Remote Control server next to Home Assistant
 url: https://github.com/voriux/ha-addons/tree/main/claude-remote

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Claude Code 2.1.332 (was 2.1.311).
+
 ## 0.3.0
 
 - `repositories` is optional. With an empty list nothing is cloned, the repository server does not run, and only the `vault_dir` server starts. `claude-setup` and the login watch work with either server alone.
