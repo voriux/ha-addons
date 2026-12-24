@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- claude.ai/code and the Claude apps show this machine as `ha-claude-remote`, not `ee6d0bce-claude-remote`.
+
 ## 0.3.1
 
 - Claude Code 2.1.332 (was 2.1.311).

@@ -1,4 +1,9 @@
 ARG BUILD_FROM=ghcr.io/home-assistant/base-debian:trixie
+FROM ${BUILD_FROM} AS hostname
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev
+COPY hostname.c /
+RUN gcc -shared -fPIC -O2 -Wall -Werror -o /hostname.so /hostname.c
+
 FROM ${BUILD_FROM}
 
 # Pinned: a Claude Code update ships as a new app version, never as a surprise on a running house.
@@ -30,4 +35,5 @@ RUN curl -fsSL https://claude.ai/install.sh -o /tmp/install.sh \
     && rm /tmp/install.sh \
     && claude --version
 
+COPY --from=hostname /hostname.so /usr/local/lib/hostname.so
 COPY rootfs /

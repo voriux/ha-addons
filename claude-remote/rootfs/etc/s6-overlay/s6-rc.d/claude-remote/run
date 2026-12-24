@@ -16,7 +16,7 @@ fi
 
 cd "$CLAUDE_WORKDIR"
 bashio::log.info "Starting Remote Control server '$CLAUDE_SESSION_NAME' in $CLAUDE_WORKDIR"
-exec s6-setuidgid claude claude remote-control \
+exec s6-setuidgid claude env LD_PRELOAD=/usr/local/lib/hostname.so claude remote-control \
   --name "$CLAUDE_SESSION_NAME" \
   --spawn "$CLAUDE_SPAWN" \
   --capacity "$CLAUDE_CAPACITY" \

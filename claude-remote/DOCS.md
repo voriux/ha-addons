@@ -23,13 +23,13 @@ Needs a Claude subscription (Pro, Max, Team or Enterprise). API keys and `claude
    ```
    - Step 1: `claude auth login` prints a URL. Open it on your phone or laptop, sign in, paste the code back.
    - Step 2: answer `y` to "Trust this folder?" and "Enable Remote Control?". When the session shows as ready, press Ctrl-C.
-5. Within a minute the server starts (see the app log). Open claude.ai/code or the Claude app: the machine shows under the name in `session_name`.
+5. Within a minute the server starts (see the app log). Open claude.ai/code or the Claude app: the machine shows as `ha-claude-remote`.
 
 ## Options
 
 | Option | Default | Meaning |
 |---|---|---|
-| `session_name` | `ha` | Name shown in claude.ai/code |
+| `session_name` | `ha` | Session name shown in claude.ai/code. The machine name is always `ha-claude-remote` |
 | `spawn` | `worktree` | `worktree`: each session gets its own git worktree. `same-dir`: all share the clone. `session`: one session, then exit |
 | `permission_mode` | `default` | Permission mode for spawned sessions. `bypassPermissions` is not offered |
 | `capacity` | `3` | Max concurrent sessions. Each needs 200–400 MB RAM |

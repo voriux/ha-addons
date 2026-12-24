@@ -17,7 +17,7 @@ fi
 name="$(basename "$CLAUDE_VAULT_DIR")"
 cd "$CLAUDE_VAULT_DIR"
 bashio::log.info "Starting Remote Control server '$name' in $CLAUDE_VAULT_DIR"
-exec s6-setuidgid claude claude remote-control \
+exec s6-setuidgid claude env LD_PRELOAD=/usr/local/lib/hostname.so claude remote-control \
   --name "$name" \
   --spawn same-dir \
   --capacity "$CLAUDE_CAPACITY" \
